@@ -6,14 +6,17 @@ DIR="${1:-mini-tokyo-3d}"
 [ -d "$DIR" ] || git clone --depth 1 https://github.com/nagix/mini-tokyo-3d.git "$DIR"
 cd "$DIR"
 if [ -f package-lock.json ]; then npm ci --no-audit --no-fund --ignore-scripts; else npm install --no-audit --no-fund --ignore-scripts; fi
-# The station loader fetches Wikipedia thumbnails we don't need; skip that step.
+# The station and railway loaders fetch Wikipedia thumbnails we don't need;
+# turn their shared helper into a no-op. Stop if upstream moves it again.
 python3 - <<'PY'
-p = 'src/loader/stations.js'
+p = 'src/loader/helpers.js'
 s = open(p).read()
-if 'stationLists.map(' in s:
-    a = s.index('    (await Promise.all(stationLists.map(')
-    b = s.index("    saveJSON('build/data/stations.json.gz'")
-    open(p, 'w').write(s[:a] + s[b:])
+sig = 'export async function loadWikipediaThumbnails(lookup, items) {\n'
+skip = sig + '    return; // skipped by build_mt3d_features.sh\n'
+if skip not in s:
+    if s.count(sig) != 1:
+        raise SystemExit(f'{p}: loadWikipediaThumbnails() not found; upstream loader changed, update this patch')
+    open(p, 'w').write(s.replace(sig, skip))
 PY
 cat > src/loader/features-only.js <<'JS'
 import {isMainThread} from 'worker_threads';
