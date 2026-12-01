@@ -1,9 +1,9 @@
 {
-  "key": "0f8941b67daa49de",
-  "commit": "e8368b2ff0b70ee07487ce6ffd893317f08cae8b",
-  "date": "2026-11-21",
-  "trips": 93143,
-  "stops": 1212797,
+  "key": "9b4f89e6f2b77b31",
+  "commit": "1eeac0634afcecc1757a2baa3eb079dd8fdc8244",
+  "date": "2026-11-26",
+  "trips": 93231,
+  "stops": 1212741,
   "railways": 179,
   "stations": 2610
 }
